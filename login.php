@@ -1,42 +1,38 @@
 <?php
-
+session_start();
 include("conexao.php");
 
-$cpf = $_POST['cpf'];
-$senha = $_POST['senha'];
-$nome = $_POST['nome'];
+$cpf = trim($_POST['cpf'] ?? '');
+$senha = trim($_POST['senha'] ?? '');
 
-if ($cpf == ''){
-    die('digite o cpf');
+if ($cpf === '') {
+    die('Digite o CPF.');
 }
 
-if ($senha == ''){
-    die('digite a senha');
+if ($senha === '') {
+    die('Digite a senha.');
 }
 
-$sql = "select nome from usuarios where cpf = ? and senha = ?";
+$sql = "SELECT nome FROM usuarios WHERE cpf = ? AND senha = ?";
 $stmt = $conn->prepare($sql);
 
-if($stmt){
-    $stmt->bind_param("ss",$cpf,$senha);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    if($result->num_rows >0){
-        $row = $result->fetch_assoc();
-        if($row['nome'] != ''){
-            session_start();
-            $_SESSION['cpf'] = $cpf;
-            $_SESSION['senha'] = $senha;
-            $_SESSION['nome'] = $row['nome'];
-            header('Location: principal.php');
-        }else {
-            echo 'usuario ou senha incorretos';
-        }
-    }else{
-        echo 'usuario ou senha incorretos';
-    }
-
-}else{
-    echo 'falha no sql';
+if (!$stmt) {
+    die('Falha no SQL: ' . $conn->error);
 }
+
+$stmt->bind_param("ss", $cpf, $senha);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($result->num_rows > 0) {
+    $row = $result->fetch_assoc();
+    session_regenerate_id(true);
+    $_SESSION['cpf'] = $cpf;
+    $_SESSION['senha'] = $senha;
+    $_SESSION['nome'] = $row['nome'];
+    header('Location: principal.php');
+    exit;
+}
+
+die('Usuário ou senha incorretos.');
 ?>

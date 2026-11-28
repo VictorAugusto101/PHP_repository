@@ -1,21 +1,36 @@
 <?php
-    include("valida.php");
-    include("conexao.php");
+session_start();
 
-    $cpf = $_POST['cpf'];
+if (!isset($_SESSION['cpf'])) {
+    header('Location: index.php');
+    exit;
+}
 
-    if($cpf == ''){
-        die('digite o cpf');
-    }
+include("conexao.php");
 
-    $sql = "delete from usuarios 
-                   where cpf=?";
-    $stmt = $conn->prepare($sql);
-    if(stmt){
-        $stmt->bind_param("s", $cpf);
-        $stmt->execute();
-        header("Location: cadastroUsuarios.php");
-    }else{
-        echo 'falha no sql';
-    }
+$cpf = trim($_POST['cpf'] ?? '');
+
+if ($cpf === '') {
+    die('Digite o CPF.');
+}
+
+if ($cpf === $_SESSION['cpf']) {
+    die('Você não pode excluir o usuário que está conectado.');
+}
+
+$sql = "DELETE FROM usuarios WHERE cpf = ?";
+$stmt = $conn->prepare($sql);
+
+if (!$stmt) {
+    die('Falha no SQL: ' . $conn->error);
+}
+
+$stmt->bind_param("s", $cpf);
+
+if (!$stmt->execute()) {
+    die('Erro ao excluir usuário: ' . $stmt->error);
+}
+
+header("Location: principal.php");
+exit;
 ?>
