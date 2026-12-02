@@ -79,7 +79,10 @@ if (!$generos) {
 </div>
 
 <script>
-    
+    // ========================================
+    // VALIDAR FORMULÁRIO DE FILME
+    // ========================================
+
     function validarFormularioFilme(event) {
 
         const formulario = event.currentTarget;
@@ -95,7 +98,7 @@ if (!$generos) {
         const anoMinimo = 1888;
         const anoMaximo = new Date().getFullYear() + 1;
 
-       
+        // Campos obrigatórios
         if (nome === '' || ano === '' || genero === '') {
 
             alert(
@@ -107,7 +110,7 @@ if (!$generos) {
             return false;
         }
 
-
+        // Nome: tamanho mínimo e máximo
         if (nome.length < 2 || nome.length > 100) {
 
             alert(
@@ -119,7 +122,7 @@ if (!$generos) {
             return false;
         }
 
-        
+        // Ano: somente números e dentro do intervalo válido
         if (!/^[0-9]+$/.test(ano) || Number(ano) < anoMinimo || Number(ano) > anoMaximo) {
 
             alert(
@@ -132,7 +135,7 @@ if (!$generos) {
             return false;
         }
 
-        
+        // Enviar o nome já sem espaços nas pontas
         campoNome.value = nome;
 
         return true;

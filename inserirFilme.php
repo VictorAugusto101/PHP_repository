@@ -35,20 +35,27 @@ if ($genero <= 0) {
     die('Gênero inválido.');
 }
 
-
+// a coluna "filme" é AUTO_INCREMENT, então não entra no INSERT
 $stmt = $conn->prepare("INSERT INTO filmes (nome, ano, genero) VALUES (?, ?, ?)");
 
 if (!$stmt) {
     die('Falha ao preparar o SQL: ' . $conn->error);
 }
 
-
+// s = nome, i = ano, i = genero
 $stmt->bind_param("sii", $nome, $ano, $genero);
 
-if ($stmt->execute()) {
+// A partir do PHP 8.1, o mysqli lança uma exceção (mysqli_sql_exception)
+// quando o execute() falha, em vez de retornar false.
+try {
+    $stmt->execute();
     header('Location: cadastroFilmes.php');
     exit;
-} else {
-    echo 'Erro ao cadastrar: ' . $stmt->error;
+} catch (mysqli_sql_exception $e) {
+    if ($e->getCode() === 1452) {
+        die('Gênero selecionado não existe.');
+    }
+
+    die('Erro ao cadastrar: ' . $e->getMessage());
 }
 ?>

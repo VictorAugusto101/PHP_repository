@@ -5,70 +5,48 @@ $cpf   = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
 $senha = $_POST['senha'] ?? '';
 $nome  = trim($_POST['nome'] ?? '');
 
+// ========================================
+// FUNÇÃO PARA VALIDAR CPF
+// ========================================
 
-
+// Validação simples: exige apenas 11 números, sem calcular
+// os dígitos verificadores.
 function validarCPF($cpf)
 {
-    
-    if (!preg_match('/^[0-9]{11}$/', $cpf)) {
-        return false;
-    }
-
-   
-    if (preg_match('/^(\d)\1{10}$/', $cpf)) {
-        return false;
-    }
-
-   
-    $soma = 0;
-
-    for ($i = 0; $i < 9; $i++) {
-        $soma += (int)$cpf[$i] * (10 - $i);
-    }
-
-    $resto = $soma % 11;
-    $digito1 = ($resto < 2) ? 0 : 11 - $resto;
-
-    if ((int)$cpf[9] !== $digito1) {
-        return false;
-    }
-
-
-    $soma = 0;
-
-    for ($i = 0; $i < 10; $i++) {
-        $soma += (int)$cpf[$i] * (11 - $i);
-    }
-
-    $resto = $soma % 11;
-    $digito2 = ($resto < 2) ? 0 : 11 - $resto;
-
-    return (int)$cpf[10] === $digito2;
+    return preg_match('/^[0-9]{11}$/', $cpf) === 1;
 }
 
 
-
+// ========================================
+// VALIDAR CAMPOS OBRIGATÓRIOS
+// ========================================
 
 if ($cpf === '' || $senha === '' || $nome === '') {
     die('Erro: nenhum campo pode ficar vazio.');
 }
 
 
-
+// ========================================
+// VALIDAR CPF
+// ========================================
 
 if (!validarCPF($cpf)) {
     die('Erro: informe um CPF válido.');
 }
 
 
-
+// ========================================
+// VALIDAR TAMANHO DOS CAMPOS
+// ========================================
 
 if (strlen($cpf) > 11 || mb_strlen($nome) > 100 || strlen($senha) > 50) {
     die('Erro: um dos campos excede o limite permitido.');
 }
 
 
-
+// ========================================
+// VALIDAR SENHA
+// ========================================
 
 if (strlen($senha) < 6) {
     die('Erro: a senha deve possuir pelo menos 6 caracteres.');
@@ -100,15 +78,19 @@ if (!$stmt) {
 
 $stmt->bind_param("sss", $nome, $cpf, $senha);
 
-if ($stmt->execute()) {
+// A partir do PHP 8.1, o mysqli lança uma exceção (mysqli_sql_exception)
+// quando o execute() falha, em vez de retornar false. Por isso o erro
+// de CPF duplicado precisa ser capturado com try/catch.
+try {
+    $stmt->execute();
     header('Location: index.php');
     exit;
-}
+} catch (mysqli_sql_exception $e) {
+    // Verificar CPF duplicado (chave primária/única)
+    if ($e->getCode() === 1062) {
+        die('Já existe um usuário cadastrado com esse CPF.');
+    }
 
-// Verificar CPF duplicado
-if ($stmt->errno === 1062) {
-    die('Já existe um usuário cadastrado com esse CPF.');
+    die('Erro ao cadastrar usuário: ' . $e->getMessage());
 }
-
-die('Erro ao cadastrar usuário: ' . $stmt->error);
 ?>

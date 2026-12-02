@@ -58,50 +58,21 @@ if (!$usuario) {
 
 <script>
 
+// ========================================
+// VALIDAR CPF
+// ========================================
 
-
-
+// Validação simples: exige apenas 11 números, sem calcular
+// os dígitos verificadores.
 function validarCPF(cpf) {
-
     cpf = cpf.replace(/\D/g, "");
-
-    if (cpf.length !== 11) {
-        return false;
-    }
-
-  
-    if (/^(\d)\1{10}$/.test(cpf)) {
-        return false;
-    }
-
-    let soma = 0;
-
-    for (let i = 0; i < 9; i++) {
-        soma += Number(cpf[i]) * (10 - i);
-    }
-
-    let resto = soma % 11;
-    let digito1 = resto < 2 ? 0 : 11 - resto;
-
-    if (Number(cpf[9]) !== digito1) {
-        return false;
-    }
-
-    soma = 0;
-
-    for (let i = 0; i < 10; i++) {
-        soma += Number(cpf[i]) * (11 - i);
-    }
-
-    resto = soma % 11;
-    let digito2 = resto < 2 ? 0 : 11 - resto;
-
-    return Number(cpf[10]) === digito2;
+    return cpf.length === 11;
 }
 
 
-
-
+// ========================================
+// VALIDAR FORMULÁRIO
+// ========================================
 
 function validarFormularioUsuario(event) {
 
@@ -116,8 +87,9 @@ function validarFormularioUsuario(event) {
     const senha = campoSenha.value;
 
 
- 
-
+    // ========================================
+    // VALIDAR CAMPOS OBRIGATÓRIOS
+    // ========================================
 
     if (nome === '' || cpf === '') {
 
@@ -131,8 +103,9 @@ function validarFormularioUsuario(event) {
     }
 
 
-    
-
+    // ========================================
+    // VALIDAR CPF
+    // ========================================
 
     cpf = cpf.replace(/\D/g, "");
 
@@ -152,10 +125,11 @@ function validarFormularioUsuario(event) {
     campoCpf.value = cpf;
 
 
+    // ========================================
+    // VALIDAR REGRAS DA SENHA (OPCIONAL)
+    // ========================================
 
-
-
-
+    // Campo vazio significa manter a senha atual.
     if (senha !== '') {
 
         if (senha.length < 6) {
@@ -225,7 +199,9 @@ function validarFormularioUsuario(event) {
     }
 
 
-
+    // ========================================
+    // FORMULÁRIO APROVADO
+    // ========================================
 
     return true;
 }

@@ -45,10 +45,17 @@ if (!$stmt) {
 // s = nome, i = ano, i = genero, i = filme
 $stmt->bind_param("siii", $nome, $ano, $genero, $id);
 
-if ($stmt->execute()) {
+// A partir do PHP 8.1, o mysqli lança uma exceção (mysqli_sql_exception)
+// quando o execute() falha, em vez de retornar false.
+try {
+    $stmt->execute();
     header('Location: cadastroFilmes.php');
     exit;
-} else {
-    echo 'Erro ao atualizar: ' . $stmt->error;
+} catch (mysqli_sql_exception $e) {
+    if ($e->getCode() === 1452) {
+        die('Gênero selecionado não existe.');
+    }
+
+    die('Erro ao atualizar: ' . $e->getMessage());
 }
 ?>

@@ -14,55 +14,30 @@ $nome        = trim($_POST['nome'] ?? '');
 $cpfAnterior = preg_replace('/\D/', '', $_POST['cpfAnterior'] ?? '');
 
 
+// ========================================
+// FUNÇÃO PARA VALIDAR CPF
+// ========================================
 
-
+// Validação simples: exige apenas 11 números, sem calcular
+// os dígitos verificadores.
 function validarCPF($cpf)
 {
-    if (!preg_match('/^[0-9]{11}$/', $cpf)) {
-        return false;
-    }
-
-    
-    if (preg_match('/^(\d)\1{10}$/', $cpf)) {
-        return false;
-    }
-
-    
-    $soma = 0;
-
-    for ($i = 0; $i < 9; $i++) {
-        $soma += (int)$cpf[$i] * (10 - $i);
-    }
-
-    $resto = $soma % 11;
-    $digito1 = ($resto < 2) ? 0 : 11 - $resto;
-
-    if ((int)$cpf[9] !== $digito1) {
-        return false;
-    }
-
-    
-    $soma = 0;
-
-    for ($i = 0; $i < 10; $i++) {
-        $soma += (int)$cpf[$i] * (11 - $i);
-    }
-
-    $resto = $soma % 11;
-    $digito2 = ($resto < 2) ? 0 : 11 - $resto;
-
-    return (int)$cpf[10] === $digito2;
+    return preg_match('/^[0-9]{11}$/', $cpf) === 1;
 }
 
 
-
-
+// ========================================
+// VALIDAR CAMPOS OBRIGATÓRIOS
+// ========================================
 
 if ($cpf === '' || $nome === '' || $cpfAnterior === '') {
     die('Erro: nenhum campo obrigatório pode ficar vazio.');
 }
 
 
+// ========================================
+// VALIDAR CPF ATUAL E NOVO CPF
+// ========================================
 
 if (!ctype_digit($cpfAnterior) || strlen($cpfAnterior) !== 11) {
     die('Erro: o CPF atual é inválido.');
@@ -73,16 +48,20 @@ if (!validarCPF($cpf)) {
 }
 
 
-
+// ========================================
+// VALIDAR TAMANHO DOS CAMPOS
+// ========================================
 
 if (strlen($cpf) > 11 || mb_strlen($nome) > 100 || strlen($senha) > 50) {
     die('Erro: um dos campos excede o limite permitido.');
 }
 
 
+// ========================================
+// VALIDAR SENHA (OPCIONAL NA ALTERAÇÃO)
+// ========================================
 
-
-
+// Se a senha estiver vazia, mantém a senha anterior.
 if ($senha !== '') {
 
     if (strlen($senha) < 6) {
@@ -107,7 +86,9 @@ if ($senha !== '') {
 }
 
 
-
+// ========================================
+// VERIFICAR SE O NOVO CPF JÁ EXISTE
+// ========================================
 
 $stmt = $conn->prepare(
     "SELECT cpf FROM usuarios WHERE cpf = ? AND cpf <> ?"
@@ -129,9 +110,9 @@ if ($resultado->num_rows > 0) {
 $stmt->close();
 
 
-
-
-
+// ========================================
+// ATUALIZAR O USUÁRIO
+// ========================================
 
 if ($senha !== '') {
     $sql = "UPDATE usuarios SET cpf = ?, senha = ?, nome = ? WHERE cpf = ?";
@@ -153,8 +134,16 @@ if ($senha !== '') {
     $stmt->bind_param("sss", $cpf, $nome, $cpfAnterior);
 }
 
-if (!$stmt->execute()) {
-    die('Erro ao atualizar usuário: ' . $stmt->error);
+// A partir do PHP 8.1, o mysqli lança uma exceção (mysqli_sql_exception)
+// quando o execute() falha, em vez de retornar false.
+try {
+    $stmt->execute();
+} catch (mysqli_sql_exception $e) {
+    if ($e->getCode() === 1062) {
+        die('Esse CPF já está cadastrado para outro usuário.');
+    }
+
+    die('Erro ao atualizar usuário: ' . $e->getMessage());
 }
 
 if ($_SESSION['cpf'] === $cpfAnterior) {

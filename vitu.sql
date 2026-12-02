@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 25/10/2026 às 17:52
--- Versão do servidor: 10.4.32-MariaDB
--- Versão do PHP: 8.2.12
+-- Tempo de geração: 03/12/2026 às 00:43
+-- Versão do servidor: 10.11.19-MariaDB
+-- Versão do PHP: 8.5.13
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -40,10 +40,11 @@ CREATE TABLE `filmes` (
 
 INSERT INTO `filmes` (`filme`, `nome`, `ano`, `genero`) VALUES
 (1, 'O senhor do anel', 2003, 5),
-(2, 'Batman O Cavaleiro das Trevas', 2008, 3),
+(2, 'Batman O Cavaleiro das Trevas', 2008, 4),
 (3, 'Interestelar', 2014, 4),
 (4, 'Todo mundo em panico', 2026, 1),
-(6, 'Street Fighter', 2026, 3);
+(6, 'Street Fighter', 2026, 3),
+(7, 'O Poderoso Chefão', 1972, 3);
 
 -- --------------------------------------------------------
 
@@ -85,10 +86,8 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`cpf`, `senha`, `nome`) VALUES
-('013', '013', 'Jane'),
-('123', '123', 'victor'),
-('206', '406', 'Vinicius'),
-('987', '987', 'Lucas');
+('01353379680', 'Vic1010#', 'Victor Augusto'),
+('15499151695', 'Vic1010#', 'Harry Poter');
 
 --
 -- Índices para tabelas despejadas
@@ -121,7 +120,7 @@ ALTER TABLE `usuarios`
 -- AUTO_INCREMENT de tabela `filmes`
 --
 ALTER TABLE `filmes`
-  MODIFY `filme` int(3) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `filme` int(3) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT de tabela `generos`

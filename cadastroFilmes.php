@@ -157,7 +157,9 @@ $generos = $resGeneros->fetch_all(MYSQLI_ASSOC);
         linha.hidden = true;
     });
 
-  
+    // ========================================
+    // VALIDAR FORMULÁRIO DE FILME
+    // ========================================
 
     function validarFormularioFilme(event) {
 
@@ -174,7 +176,7 @@ $generos = $resGeneros->fetch_all(MYSQLI_ASSOC);
         const anoMinimo = 1888;
         const anoMaximo = new Date().getFullYear() + 1;
 
-        
+        // Campos obrigatórios
         if (nome === '' || ano === '' || genero === '') {
 
             alert(
@@ -186,6 +188,7 @@ $generos = $resGeneros->fetch_all(MYSQLI_ASSOC);
             return false;
         }
 
+        // Nome: tamanho mínimo e máximo
         if (nome.length < 2 || nome.length > 100) {
 
             alert(
@@ -197,6 +200,7 @@ $generos = $resGeneros->fetch_all(MYSQLI_ASSOC);
             return false;
         }
 
+        // Ano: somente números e dentro do intervalo válido
         if (!/^[0-9]+$/.test(ano) || Number(ano) < anoMinimo || Number(ano) > anoMaximo) {
 
             alert(
